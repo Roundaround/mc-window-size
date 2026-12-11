@@ -12,6 +12,12 @@ allay {
   issues.set("https://github.com/Roundaround/mc-window-size/issues")
   logoFile.set("assets/windowsize/banner.png")
 
+  gametest {
+    // Acknowledge the Minecraft EULA for the throwaway worlds the headless
+    // server game test spins up.
+    eula.set(true)
+  }
+
   modrinth {
     projectId.set("window-size")
   }
