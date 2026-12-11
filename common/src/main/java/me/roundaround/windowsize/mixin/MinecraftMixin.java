@@ -37,7 +37,8 @@ public abstract class MinecraftMixin {
     this.options.overrideWidth = this.window.getScreenWidth();
     this.options.overrideHeight = this.window.getScreenHeight();
 
-    if (this.gui.screen() instanceof VideoSettingsScreen currScreen) {
+    // null while NeoForge's early-window handoff resizes inside Minecraft's constructor
+    if (this.gui != null && this.gui.screen() instanceof VideoSettingsScreen currScreen) {
       currScreen.windowsize$onResolutionChange(this.options.overrideWidth, this.options.overrideHeight);
     }
   }
