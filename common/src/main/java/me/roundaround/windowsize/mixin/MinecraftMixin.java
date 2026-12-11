@@ -6,9 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import org.lwjgl.sdl.SDLVideo;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,9 +30,27 @@ public abstract class MinecraftMixin {
   @Final
   public Gui gui;
 
+  @Unique
+  private boolean constructed;
+
+  @Inject(method = "<init>", at = @At("TAIL"))
+  private void afterConstructed(CallbackInfo ci) {
+    this.constructed = true;
+
+    int width = this.options.overrideWidth;
+    int height = this.options.overrideHeight;
+    if (width <= 0 || height <= 0 || ((WindowAccessor) (Object) this.window).getFullscreen()) {
+      return;
+    }
+    if (this.window.getScreenWidth() != width || this.window.getScreenHeight() != height) {
+      // NeoForge hands over its loading window at the loading window's size
+      SDLVideo.SDL_SetWindowSize(this.window.handle(), width, height);
+    }
+  }
+
   @Inject(method = "resizeGui", at = @At("RETURN"))
   private void afterResolutionChanged(CallbackInfo ci) {
-    if (((WindowAccessor) (Object) this.window).getFullscreen()) {
+    if (!this.constructed || ((WindowAccessor) (Object) this.window).getFullscreen()) {
       return;
     }
 
